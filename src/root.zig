@@ -4,6 +4,8 @@ pub const Error = errors.Error;
 pub const Options = @import("options.zig");
 pub const Database = @import("database.zig");
 pub const WriteBatch = @import("write_batch.zig");
+pub const Iterator = @import("iterator.zig");
+pub const IteratorOptions = @import("iterator.zig").IteratorOptions;
 pub const free = @import("database.zig").free;
 
 // As we are using `zig build test` to run tests in each file
@@ -11,4 +13,5 @@ pub const free = @import("database.zig").free;
 comptime {
     _ = @import("database.zig");
     _ = @import("transaction.zig");
+    _ = @import("iterator.zig");
 }
