@@ -77,3 +77,7 @@ try db.write(&batch);
 
 2. Go the [errors](./src/errors.zig) file and take a look at the error status.
 3. Update the version macros in [build.zig](./build.zig)
+
+### Coding Style
+
+We recommend to use style guide from [TigerBeetle](https://github.com/tigerbeetle/tigerbeetle/blob/main/docs/TIGER_STYLE.md)
