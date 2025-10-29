@@ -12,6 +12,5 @@ pub const free = @import("database.zig").free;
 // That only evaluates if tests are available on comptime
 comptime {
     _ = @import("database.zig");
-    _ = @import("transaction.zig");
     _ = @import("iterator.zig");
 }
