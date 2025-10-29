@@ -29,24 +29,24 @@ pub fn configure(opts: Options, handle: *ffi.c.rocksdb_options_t) void {
     ffi.c.rocksdb_options_set_create_if_missing(handle, ffi.to_u8_bool(create_if_missing));
     ffi.c.rocksdb_options_set_error_if_exists(handle, ffi.to_u8_bool(error_if_exists));
 
-    if (opts.paranoid_checks) {
-        ffi.c.rocksdb_options_set_paranoid_checks(handle, ffi.to_u8_bool(opts.paranoid_checks));
+    if (opts.paranoid_checks) |val| {
+        ffi.c.rocksdb_options_set_paranoid_checks(handle, ffi.to_u8_bool(val));
     }
 
-    if (opts.write_buffer_size) {
-        ffi.c.rocksdb_options_set_write_buffer_size(handle, opts.write_buffer_size);
+    if (opts.write_buffer_size) |size| {
+        ffi.c.rocksdb_options_set_write_buffer_size(handle, size);
     }
 
-    if (opts.max_open_files) {
-        ffi.c.rocksdb_options_set_max_open_files(handle, opts.max_open_files);
+    if (opts.max_open_files) |max| {
+        ffi.c.rocksdb_options_set_max_open_files(handle, max);
     }
 
-    if (opts.block_size) {
-        ffi.c.rocksdb_block_based_options_set_block_size(handle, opts.block_size);
-        ffi.c.rocksdb_options_set_arena_block_size(handle, opts.block_size);
+    if (opts.block_size) |size| {
+        ffi.c.rocksdb_block_based_options_set_block_size(handle, size);
+        ffi.c.rocksdb_options_set_arena_block_size(handle, size);
     }
 
-    if (opts.block_restart_interval) {
-        ffi.c.rocksdb_block_based_options_set_block_restart_interval(handle, opts.block_restart_interval);
+    if (opts.block_restart_interval) |interval| {
+        ffi.c.rocksdb_block_based_options_set_block_restart_interval(handle, interval);
     }
 }
