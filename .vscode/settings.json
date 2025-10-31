@@ -11,6 +11,7 @@
     "readoptions",
     "rocksdb",
     "Wextra",
+    "writebatch",
     "writeoptions"
   ]
 }

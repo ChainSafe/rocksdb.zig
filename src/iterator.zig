@@ -37,7 +37,7 @@ pub fn init(db: *Database, options: IteratorOptions) errors.Error!Iterator {
     };
 }
 
-pub fn deinit(self: *Iterator) void {
+pub fn destroy(self: *Iterator) void {
     ffi.c.rocksdb_iter_destroy(self.handle);
     ffi.c.rocksdb_readoptions_destroy(self.read_options);
 }
@@ -50,15 +50,15 @@ pub fn seek(self: *Iterator, needle: []const u8) void {
     ffi.c.rocksdb_iter_seek(self.handle, needle.ptr, needle.len);
 }
 
-pub fn seekForPrev(self: *Iterator, needle: []const u8) void {
+pub fn seek_for_prev(self: *Iterator, needle: []const u8) void {
     ffi.c.rocksdb_iter_seek_for_prev(self.handle, needle.ptr, needle.len);
 }
 
-pub fn seekToFirst(self: *Iterator) void {
+pub fn seek_to_first(self: *Iterator) void {
     ffi.c.rocksdb_iter_seek_to_first(self.handle);
 }
 
-pub fn seekToLast(self: *Iterator) void {
+pub fn seek_to_last(self: *Iterator) void {
     ffi.c.rocksdb_iter_seek_to_last(self.handle);
 }
 
@@ -82,6 +82,12 @@ pub fn value(self: *Iterator) []const u8 {
     var value_len: usize = 0;
     const value_ptr = ffi.c.rocksdb_iter_value(self.handle, &value_len);
     return value_ptr[0..value_len];
+}
+
+pub fn get_error(self: *Iterator) errors.Error!void {
+    var err: [*c]u8 = null;
+    ffi.c.rocksdb_iter_get_error(self.handle, &err);
+    try ffi.check_err(err);
 }
 
 const testing = std.testing;
@@ -111,9 +117,9 @@ test "iterator respects bounds" {
         .lower_bound = "k02",
         .upper_bound = "k20",
     });
-    defer iter.deinit();
+    defer iter.destroy();
 
-    iter.seekToFirst();
+    iter.seek_to_first();
     try testing.expect(iter.valid());
     try testing.expectEqualStrings("k02", iter.key());
     try testing.expectEqualStrings("east", iter.value());

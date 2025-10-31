@@ -7,23 +7,24 @@ const WriteBatch = @import("write_batch.zig");
 const Database = @This();
 
 handle: *ffi.c.rocksdb_t,
+options: *ffi.c.rocksdb_options_t,
 read_options: *ffi.c.rocksdb_readoptions_t,
 write_options: *ffi.c.rocksdb_writeoptions_t,
 
-pub fn open(path: []const u8, options: Options) errors.Error!Database {
-    const opts_handle = ffi.c.rocksdb_options_create() orelse return errors.Error.Unknown;
-    defer ffi.c.rocksdb_options_destroy(opts_handle);
+pub fn open(path: [:0]const u8, options: Options) errors.Error!Database {
+    const opts = try ffi.create_db_options();
+    errdefer ffi.c.rocksdb_options_destroy(opts);
 
-    options.configure(opts_handle);
+    options.configure(opts);
 
     var err: [*c]u8 = null;
     const handle_opt = ffi.c.rocksdb_open(
-        opts_handle,
+        opts,
         path.ptr,
         &err,
     );
     try ffi.check_err(err);
-    const handle = handle_opt orelse unreachable;
+    const handle = handle_opt orelse return errors.Error.Unknown;
 
     const read_options = try ffi.create_read_options();
     errdefer ffi.c.rocksdb_readoptions_destroy(read_options);
@@ -33,13 +34,24 @@ pub fn open(path: []const u8, options: Options) errors.Error!Database {
 
     return Database{
         .handle = handle,
+        .options = opts,
         .read_options = read_options,
         .write_options = write_options,
     };
 }
 
+pub fn destroy(path: [:0]const u8) errors.Error!void {
+    const opts = try ffi.create_db_options();
+    defer ffi.c.rocksdb_options_destroy(opts);
+
+    var err: [*c]u8 = null;
+    ffi.c.rocksdb_destroy_db(opts, path.ptr, &err);
+    try ffi.check_err(err);
+}
+
 pub fn close(db: *Database) void {
     ffi.c.rocksdb_close(db.handle);
+    ffi.c.rocksdb_options_destroy(db.options);
     ffi.c.rocksdb_readoptions_destroy(db.read_options);
     ffi.c.rocksdb_writeoptions_destroy(db.write_options);
 }
@@ -182,7 +194,7 @@ test "write batch" {
     defer db.close();
 
     var batch = try WriteBatch.init();
-    defer batch.deinit();
+    defer batch.destroy();
 
     batch.put("a", "one");
     batch.put("b", "two");

@@ -20,10 +20,20 @@ pub fn check_err(err_ptr: [*c]u8) errors.Error!void {
     return errors.parse_rocks_status_message(err_ptr);
 }
 
+// All these functions are internally using `new` to create objects.
+// The only way these can fail is when the memory allocation failed.
+// When C++ code is compiled with exceptions enabled it throws `std::bad_alloc` in that case
+// When exceptions are disabled it just return nullptr.
+// So we safely assume here all such cases match to our `OutOfMemory` error
+
+pub fn create_db_options() errors.Error!*c.rocksdb_options_t {
+    return c.rocksdb_options_create() orelse errors.Error.OutOfMemory;
+}
+
 pub fn create_read_options() errors.Error!*c.rocksdb_readoptions_t {
-    return c.rocksdb_readoptions_create() orelse errors.Error.Unknown;
+    return c.rocksdb_readoptions_create() orelse errors.Error.OutOfMemory;
 }
 
 pub fn create_write_options() errors.Error!*c.rocksdb_writeoptions_t {
-    return c.rocksdb_writeoptions_create() orelse errors.Error.Unknown;
+    return c.rocksdb_writeoptions_create() orelse errors.Error.OutOfMemory;
 }

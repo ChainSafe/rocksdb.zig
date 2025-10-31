@@ -10,10 +10,8 @@ pub const OpenMode = enum {
 
 mode: OpenMode = .create_if_missing,
 paranoid_checks: ?bool = false,
-write_buffer_size: ?usize,
-max_open_files: ?usize,
-block_size: ?usize,
-block_restart_interval: ?usize,
+write_buffer_size: ?usize = null,
+max_open_files: ?i32 = null,
 
 pub fn configure(opts: Options, handle: *ffi.c.rocksdb_options_t) void {
     const create_if_missing = switch (opts.mode) {
@@ -39,14 +37,5 @@ pub fn configure(opts: Options, handle: *ffi.c.rocksdb_options_t) void {
 
     if (opts.max_open_files) |max| {
         ffi.c.rocksdb_options_set_max_open_files(handle, max);
-    }
-
-    if (opts.block_size) |size| {
-        ffi.c.rocksdb_block_based_options_set_block_size(handle, size);
-        ffi.c.rocksdb_options_set_arena_block_size(handle, size);
-    }
-
-    if (opts.block_restart_interval) |interval| {
-        ffi.c.rocksdb_block_based_options_set_block_restart_interval(handle, interval);
     }
 }

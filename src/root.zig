@@ -1,3 +1,4 @@
+const std = @import("std");
 const errors = @import("errors.zig");
 
 pub const Error = errors.Error;
@@ -11,6 +12,7 @@ pub const free = @import("database.zig").free;
 // As we are using `zig build test` to run tests in each file
 // That only evaluates if tests are available on comptime
 comptime {
-    _ = @import("database.zig");
-    _ = @import("iterator.zig");
+    std.testing.refAllDecls(Database);
+    std.testing.refAllDecls(Iterator);
+    std.testing.refAllDecls(WriteBatch);
 }
